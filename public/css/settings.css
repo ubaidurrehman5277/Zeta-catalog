@@ -1,0 +1,228 @@
+/* Settings Page Styles - Matching HTML Reference */
+
+/* Settings Sidebar Tabs */
+.settings-tab {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.25rem;
+    border-radius: 0.5rem;
+    color: #4B5563;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.settings-tab:hover {
+    background-color: #F3F4F6;
+}
+
+.settings-tab.active {
+    background-color: rgb(1, 190, 95);
+    color: white;
+}
+
+.settings-tab i {
+    width: 1.25rem;
+    margin-right: 0.75rem;
+    font-size: 1rem;
+    text-align: center;
+}
+
+/* Form Input Styles */
+.form-input {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid #D1D5DB;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    color: #111827;
+    background-color: white;
+    transition: all 0.2s;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: rgb(1, 190, 95);
+    box-shadow: 0 0 0 3px rgba(1, 190, 95, 0.1);
+}
+
+.form-input:disabled {
+    background-color: #F3F4F6;
+    color: #9CA3AF;
+    cursor: not-allowed;
+}
+
+/* Button Styles */
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    background-color: rgb(1, 190, 95);
+    color: white;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 0.5rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+.btn-primary:hover {
+    background-color: rgb(0, 170, 85);
+}
+
+.btn-primary:active {
+    transform: scale(0.98);
+}
+
+/* Table Styles */
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+table thead tr th {
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    background-color: transparent;
+}
+
+table tbody tr {
+    transition: background-color 0.15s ease-in-out;
+}
+
+table tbody tr:hover {
+    background-color: #F9FAFB;
+}
+
+/* Remove default table borders */
+table.min-w-full {
+    border: none;
+}
+
+/* Action Icons */
+.action-icon {
+    font-size: 1.125rem;
+    transition: all 0.2s;
+}
+
+.action-icon:hover {
+    transform: scale(1.1);
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    color: #D1D5DB;
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    color: #6B7280;
+    font-size: 0.875rem;
+}
+
+/* Alert Styles */
+.alert {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+}
+
+.alert-success {
+    background-color: #D1FAE5;
+    color: #065F46;
+    border: 1px solid #A7F3D0;
+}
+
+.alert-success i {
+    margin-right: 0.5rem;
+}
+
+/* Badge/Status Styles */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Utility Classes for Primary Color */
+.bg-primary {
+    background-color: rgb(1, 190, 95);
+}
+
+.text-primary {
+    color: rgb(1, 190, 95);
+}
+
+.border-primary {
+    border-color: rgb(1, 190, 95);
+}
+
+.hover\:bg-primary-dark:hover {
+    background-color: rgb(0, 170, 85);
+}
+
+/* Card Styles */
+.card {
+    background-color: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    border: 1px solid #E5E7EB;
+}
+
+/* Transitions */
+.transition-colors {
+    transition-property: color, background-color, border-color;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+}
+
+/* Override emerald colors with primary green */
+.bg-emerald-600,
+.bg-emerald-700 {
+    background-color: rgb(1, 190, 95) !important;
+}
+
+.hover\:bg-emerald-700:hover {
+    background-color: rgb(0, 170, 85) !important;
+}
+
+.text-emerald-600,
+.text-emerald-700 {
+    color: rgb(1, 190, 95) !important;
+}
+
+.bg-emerald-100 {
+    background-color: #D1FAE5 !important;
+}
+
+.text-emerald-700 {
+    color: #065F46 !important;
+}
+
+/* Focus states */
+*:focus {
+    outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: rgb(1, 190, 95);
+    box-shadow: 0 0 0 3px rgba(1, 190, 95, 0.1);
+}

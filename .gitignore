@@ -1,0 +1,46 @@
+# Laravel
+/vendor
+/node_modules
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Storage (keep structure, ignore files)
+storage/*.key
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+
+# Public build files
+/public/storage
+/public/hot
+/public/build
+
+# IDE / OS
+/.idea
+/.vscode
+.DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Cache
+.phpunit.cache
+.phpunit.result.cache
+
+# Tests
+/.phpunit.cache
+
+# Composer
+composer.phar
+
+# Node
+npm-cache
+.eslintcache

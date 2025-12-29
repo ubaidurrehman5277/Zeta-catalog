@@ -1,0 +1,316 @@
+Product API Documentation
+Authentication
+All API endpoints (except login/register) require authentication using Laravel Sanctum tokens.
+Login
+httpPOST /api/v1/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+Response:
+json{
+  "success": true,
+  "message": "Login successful",
+  "data": {
+    "user": {
+      "id": 1,
+      "name": "John Doe",
+      "email": "user@example.com",
+      "role": "Admin"
+    },
+    "token": "1|abcdef123456...",
+    "token_type": "Bearer"
+  }
+}
+Using the Token
+Include the token in all subsequent requests:
+httpAuthorization: Bearer 1|abcdef123456...
+
+API Endpoints
+1. Get Product by SKU
+Retrieve a single product by its SKU, optionally filtered by region.
+Endpoint: GET /api/v1/products/sku/{sku}
+Parameters:
+
+region_id (optional): Filter by specific region
+
+Example:
+httpGET /api/v1/products/sku/SKU12345?region_id=1
+Authorization: Bearer {token}
+Response:
+json{
+  "success": true,
+  "message": "Product retrieved successfully",
+  "data": {
+    "product_id": 1,
+    "sku": "SKU12345",
+    "region_id": 1,
+    "region_name": "North America",
+    "is_locked": false,
+    "measurement_system": "kg_cm",
+    "title": "Sample Product",
+    "description": "Product description...",
+    "price": "99.99",
+    "weight": "2.5",
+    "images": [
+      {
+        "url": "/storage/products/image1.jpg",
+        "path": "products/image1.jpg",
+        "is_primary": true,
+        "source_url": "https://source.com/image1.jpg",
+        "status": "fetched"
+      }
+    ],
+    "primary_image": "/storage/products/image1.jpg",
+    "created_at": "2025-01-01 12:00:00",
+    "updated_at": "2025-01-10 15:30:00"
+  }
+}
+
+2. Full Sync - Date-wise Products
+Get all products with basic date filtering.
+Endpoint: GET /api/v1/products/sync/full
+Parameters:
+
+from_date (optional): Start date (YYYY-MM-DD)
+to_date (optional): End date (YYYY-MM-DD)
+region_id (optional): Filter by region
+per_page (optional): Results per page (10-500, default: 100)
+page (optional): Page number
+
+Example:
+httpGET /api/v1/products/sync/full?from_date=2025-01-01&to_date=2025-01-31&region_id=1&per_page=50&page=1
+Authorization: Bearer {token}
+Response:
+json{
+  "success": true,
+  "message": "Products retrieved successfully",
+  "data": [
+    {
+      "product_id": 1,
+      "sku": "SKU12345",
+      "region_id": 1,
+      "title": "Product 1",
+      "images": [...],
+      "primary_image": "/storage/products/image1.jpg"
+    },
+    ...
+  ],
+  "pagination": {
+    "total": 350000,
+    "per_page": 50,
+    "current_page": 1,
+    "last_page": 7000,
+    "from": 1,
+    "to": 50
+  }
+}
+
+3. Filtered Sync - Advanced Filtering
+Get products with extensive filtering options.
+Endpoint: GET /api/v1/products/sync/filtered
+Parameters:
+Date Filters
+
+from_date (optional): Start date (YYYY-MM-DD)
+to_date (optional): End date (YYYY-MM-DD)
+date_type (optional): created | updated | both | any (default: any)
+
+created: Only newly created records in date range
+updated: Only updated records (not created) in date range
+both: Records that were either created OR updated in range
+any: All records with any activity in range
+
+
+
+Status Filters
+
+lock_status (optional): locked | unlocked | both (default: both)
+
+Region & System
+
+region_id (optional): Filter by specific region
+measurement_system (optional): kg_cm | lbs_inches
+
+Column Selection
+
+columns (optional): Comma-separated list of columns to return
+
+Example: sku,title,price,weight,description
+If not provided, returns all columns
+
+
+
+Search
+
+search (optional): Search term
+search_fields (optional): Comma-separated fields to search in (default: sku,title)
+
+Sorting
+
+sort_by (optional): Column to sort by (default: product_id)
+sort_order (optional): asc | desc (default: desc)
+
+Additional Filters
+
+sku_prefix (optional): Filter SKUs starting with prefix
+per_page (optional): Results per page (10-500, default: 100)
+page (optional): Page number
+
+Example 1: Get only created products in date range
+httpGET /api/v1/products/sync/filtered?from_date=2025-01-01&to_date=2025-01-31&date_type=created&lock_status=unlocked
+Authorization: Bearer {token}
+Example 2: Get updated products with specific columns
+httpGET /api/v1/products/sync/filtered?from_date=2025-01-01&date_type=updated&columns=sku,title,price,updated_at&region_id=1
+Authorization: Bearer {token}
+Example 3: Get locked products with search
+httpGET /api/v1/products/sync/filtered?lock_status=locked&search=laptop&search_fields=title,description&sort_by=updated_at&sort_order=desc
+Authorization: Bearer {token}
+Example 4: Get products by SKU prefix
+httpGET /api/v1/products/sync/filtered?sku_prefix=ELEC&measurement_system=lbs_inches&per_page=200
+Authorization: Bearer {token}
+Response:
+json{
+  "success": true,
+  "message": "Products retrieved successfully",
+  "filters_applied": {
+    "date_range": {
+      "from": "2025-01-01",
+      "to": "2025-01-31",
+      "type": "created"
+    },
+    "lock_status": "unlocked",
+    "region_id": 1,
+    "search": "laptop",
+    "sku_prefix": null,
+    "measurement_system": null
+  },
+  "data": [
+    {
+      "product_id": 1,
+      "sku": "SKU12345",
+      "title": "Laptop Computer",
+      "price": "999.99",
+      "images": [...],
+      "primary_image": "/storage/products/image1.jpg"
+    },
+    ...
+  ],
+  "pagination": {
+    "total": 1250,
+    "per_page": 100,
+    "current_page": 1,
+    "last_page": 13,
+    "from": 1,
+    "to": 100
+  }
+}
+
+4. Search Products
+Quick search across product fields.
+Endpoint: GET /api/v1/products/search
+Parameters:
+
+q (required): Search query
+region_id (optional): Filter by region
+fields (optional): Comma-separated fields to search (default: sku,title,description)
+per_page (optional): Results per page (10-100, default: 20)
+
+Example:
+httpGET /api/v1/products/search?q=laptop&region_id=1&fields=title,description&per_page=20
+Authorization: Bearer {token}
+
+5. Get Statistics
+Get product statistics and counts.
+Endpoint: GET /api/v1/products/stats
+Parameters:
+
+region_id (optional): Filter by region
+
+Example:
+httpGET /api/v1/products/stats?region_id=1
+Authorization: Bearer {token}
+Response:
+json{
+  "success": true,
+  "data": {
+    "total_products": 350000,
+    "locked_products": 25000,
+    "unlocked_products": 325000,
+    "by_region": [
+      {
+        "region_id": 1,
+        "region_name": "North America",
+        "count": 150000
+      },
+      {
+        "region_id": 2,
+        "region_name": "Europe",
+        "count": 200000
+      }
+    ]
+  }
+}
+
+Error Responses
+401 Unauthorized
+json{
+  "success": false,
+  "message": "Unauthenticated"
+}
+403 Forbidden
+json{
+  "success": false,
+  "message": "Access denied. You do not have permission to access this resource.",
+  "required_permission": "products"
+}
+404 Not Found
+json{
+  "success": false,
+  "message": "Product not found"
+}
+422 Validation Error
+json{
+  "success": false,
+  "message": "Validation failed",
+  "errors": {
+    "from_date": ["The from date field must be a valid date."],
+    "per_page": ["The per page must be between 10 and 500."]
+  }
+}
+
+Performance Optimization Tips
+
+Use Column Selection: When you only need specific fields, use the columns parameter to reduce payload size
+
+   ?columns=sku,title,price
+
+Pagination: Use appropriate per_page values (100-200 recommended for bulk sync)
+Region Filtering: Always filter by region_id when possible to reduce dataset
+Date Filtering: Use specific date_type to get exactly what you need
+
+Use created for new products
+Use updated for modified products only
+Use both for complete sync
+
+
+Caching: Results use the optimized product_flat table for sub-second responses even with 350K+ records
+
+
+Rate Limiting
+API routes are protected by Laravel's default rate limiting (60 requests per minute per user). Contact your administrator to adjust limits for bulk sync operations.
+
+Testing with Postman/cURL
+cURL Example:
+bash# Login
+curl -X POST https://your-domain.com/api/v1/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"password123"}'
+
+# Get products (use token from login)
+curl -X GET "https://your-domain.com/api/v1/products/sync/filtered?from_date=2025-01-01&lock_status=unlocked&per_page=50" \
+  -H "Authorization: Bearer 1|abcdef123456..."
+Postman Collection
+Import the API endpoints into Postman and set up an environment variable for the token for easier testing.

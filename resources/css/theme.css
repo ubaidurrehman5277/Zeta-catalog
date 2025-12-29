@@ -1,0 +1,13 @@
+/* 1. Load theme variables first */
+@import "variables.css";
+
+/* 2. Load original theme CSS files */
+@import "navbar.css";
+@import "chatfile.css";
+@import "custom.css";
+
+/* 3. Then load Tailwind last so utilities override theme spacing if needed */
+@import "tailwind.css";
+
+/* 4. Finally, your app custom overrides */
+@import "app.css";

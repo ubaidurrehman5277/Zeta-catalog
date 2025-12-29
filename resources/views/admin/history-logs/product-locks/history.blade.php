@@ -1,0 +1,204 @@
+@extends('layouts.app')
+
+@section('title', 'Product Locking History')
+@section('breadcrumb')
+    <div class="">
+        <h1 class="text-2xl font-normal text-gray-900">
+            <a href="{{ route('admin.dashboard') }}" class="hover:underline">Dashboard</a>
+            <span class="text-gray-400">/</span>
+            <a href="{{ route('admin.products.index') }}" class="hover:underline text-gray-400">Products</a>
+            <span class="text-gray-400">/</span>
+            <span class="text-gray-400">Locking History</span>
+        </h1>
+    </div>
+@endsection
+
+@section('content')
+    <div class="p-6">
+        <!-- Locking History Header -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+            <div class="flex flex-row flex-wrap items-center justify-between gap-5 border-b border-gray-200 p-4">
+                <h3 class="text-base leading-6 font-medium capitalize text-gray-500">Product Locking History</h3>
+                <div class="flex items-center space-x-3">
+                    <!-- Records per page selector -->
+                    <form method="GET" class="flex items-center space-x-2">
+                        <div class="relative">
+                            <select name="per_page" id="per_page"
+                                class="appearance-none h-8 px-6 text-xs tracking-wide font-medium capitalize rounded-md shadow flex items-center justify-center gap-1 border border-[#01be5f] text-[#01be5f] bg-white cursor-pointer"
+                                onchange="this.form.submit()">
+                                @foreach([10,25,50,100,500] as $size)
+                                    <option value="{{ $size }}" {{ $perPage == $size ? 'selected' : '' }}>{{ $size }}</option>
+                                @endforeach
+                            </select>
+                            <i class="fas fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-[#01be5f] text-xs pointer-events-none"></i>
+                        </div>
+                    </form>
+
+                    <!-- Back to Products Button (Optional) -->
+                    <a href="{{ route('admin.products.index') }}"
+                        class="h-8 px-3 flex items-center gap-2 text-xs tracking-wide capitalize rounded-md shadow text-white bg-gray-500 hover:bg-gray-600">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Back to Products</span>
+                    </a>
+                </div>
+            </div>
+
+            @if ($histories->isEmpty())
+                <!-- Empty State -->
+                <div class="px-6 py-12 text-center">
+                    <i class="fa-solid fa-history text-6xl text-gray-300 mb-4"></i>
+                    <p class="text-sm text-gray-500">No product locking history found.</p>
+                </div>
+            @else
+                <!-- Locking History Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50 border-b border-gray-200">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    Date & Time</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    Locker</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    On Behalf Of</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    Region</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    Products Count</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            @foreach ($histories as $history)
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-3 text-sm leading-5 text-gray-900">
+                                        {{ $history->locked_at->format('Y-m-d H:i:s') }}
+                                    </td>
+                                    <td class="px-6 py-3 text-sm leading-5 text-gray-900">
+                                        {{ $history->locker->name }}
+                                    </td>
+                                    <td class="px-6 py-3 text-sm leading-5 text-gray-900">
+                                        <div class="flex flex-col">
+                                            <span>{{ $history->onBehalfUser?->name ?? 'N/A' }}</span>
+                                            <span class="text-xs text-gray-500">{{ $history->on_behalf_email ?? '' }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-3 text-sm leading-5 text-gray-900">
+                                        {{ $history->region?->name ?? 'N/A' }}
+                                    </td>
+                                    <td class="px-6 py-3 text-sm leading-5 text-gray-900">
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                            {{ count($history->locked_products) }} Products
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-3 text-sm leading-5">
+                                        <a href="{{ route('admin.product-locks.history.show', $history) }}"
+                                            class="text-blue-600 hover:text-blue-800 underline">View Details</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                @if ($histories->hasPages())
+                    <div class="px-6 py-4 border-t border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div class="text-sm text-gray-500">
+                                Showing {{ $histories->firstItem() ?? 0 }} to {{ $histories->lastItem() ?? 0 }} of
+                                {{ $histories->total() }} entries
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div data-v-280fa1dc="">
+                                    <nav class="inline-flex -space-x-px rounded-md shadow-sm isolate ltr:flex-row rtl:flex-row-reverse"
+                                        aria-label="Pagination">
+
+                                        <!-- Previous Button -->
+                                        <button onclick="window.location='{{ $histories->appends(request()->query())->previousPageUrl() }}'"
+                                            class="relative inline-flex items-center px-2 py-2 text-sm font-medium border rounded-l-md focus:z-20 disabled:opacity-50 bg-white text-gray-500 border-gray-300 hover:bg-gray-50"
+                                            {{ $histories->onFirstPage() ? 'disabled' : '' }}>
+                                            <span class="sr-only">Previous</span>
+                                            <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                                                fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M15.75 19.5L8.25 12l7.5-7.5"></path>
+                                            </svg>
+                                        </button>
+
+                                        @php
+                                            $currentPage = $histories->currentPage();
+                                            $lastPage = $histories->lastPage();
+                                            $start = max(1, $currentPage - 2);
+                                            $end = min($lastPage, $currentPage + 2);
+                                        @endphp
+
+                                        <!-- First Page -->
+                                        @if ($start > 1)
+                                            <button onclick="window.location='{{ $histories->appends(request()->query())->url(1) }}'"
+                                                class="relative inline-flex items-center px-4 py-2 text-sm font-medium border focus:z-20 bg-white text-gray-500 border-gray-300 hover:bg-gray-50">
+                                                1
+                                            </button>
+                                            @if ($start > 2)
+                                                <button
+                                                    class="relative inline-flex items-center px-4 py-2 text-sm font-medium border focus:z-20 bg-white text-gray-500 border-gray-300"
+                                                    disabled>
+                                                    ...
+                                                </button>
+                                            @endif
+                                        @endif
+
+                                        <!-- Page Numbers -->
+                                        @for ($page = $start; $page <= $end; $page++)
+                                            @if ($page == $currentPage)
+                                                <button
+                                                    class="relative inline-flex items-center px-4 py-2 text-sm font-medium border focus:z-20 bg-blue-50 border-blue-500 text-primary z-30"
+                                                    aria-current="page" disabled>
+                                                    {{ $page }}
+                                                </button>
+                                            @else
+                                                <button onclick="window.location='{{ $histories->appends(request()->query())->url($page) }}'"
+                                                    class="relative inline-flex items-center px-4 py-2 text-sm font-medium border focus:z-20 bg-white text-gray-500 border-gray-300 hover:bg-gray-50">
+                                                    {{ $page }}
+                                                </button>
+                                            @endif
+                                        @endfor
+
+                                        <!-- Last Page -->
+                                        @if ($end < $lastPage)
+                                            @if ($end < $lastPage - 1)
+                                                <button
+                                                    class="relative inline-flex items-center px-4 py-2 text-sm font-medium border focus:z-20 bg-white text-gray-500 border-gray-300"
+                                                    disabled>
+                                                    ...
+                                                </button>
+                                            @endif
+                                            <button onclick="window.location='{{ $histories->appends(request()->query())->url($lastPage) }}'"
+                                                class="relative inline-flex items-center px-4 py-2 text-sm font-medium border focus:z-20 bg-white text-gray-500 border-gray-300 hover:bg-gray-50">
+                                                {{ $lastPage }}
+                                            </button>
+                                        @endif
+
+                                        <!-- Next Button -->
+                                        <button onclick="window.location='{{ $histories->appends(request()->query())->nextPageUrl() }}'"
+                                            class="relative inline-flex items-center px-2 py-2 text-sm font-medium border rounded-r-md focus:z-20 disabled:opacity-50 bg-white text-gray-500 border-gray-300 hover:bg-gray-50"
+                                            {{ !$histories->hasMorePages() ? 'disabled' : '' }}>
+                                            <span class="sr-only">Next</span>
+                                            <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                                                fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M8.25 4.5l7.5 7.5-7.5 7.5"></path>
+                                            </svg>
+                                        </button>
+
+                                    </nav>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+            @endif
+        </div>
+    </div>
+@endsection
